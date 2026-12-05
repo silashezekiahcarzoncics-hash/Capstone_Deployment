@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import XLSX from 'xlsx';
+import { createPreparationService } from './preparation.js';
+
+const general = 'General-Purpose Shrink Wrap / Cap Seal';
+const cosmetics = 'Cap Seal – Perfume & Cosmetics';
+const food = 'Cap Seal – Food Jars';
+const beverage = 'Cap Seal – PET / Beverage Bottles';
+const other = 'Other / Unclassified';
+const bottle = 'Bottle / Container';
+const accessory = 'Packaging Accessories';
+const supplies = 'General Supplies';
+function fixture(t, names) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'saipher-auto-classify-'));
+  t.after(() => fs.rmSync(dir, {recursive:true,force:true}));
+  const uploadDir = path.join(dir, 'uploads'); fs.mkdirSync(uploadDir);
+  const databaseFile = path.join(dir, 'database.json');
+  const imports = [{id:'first',fileName:'test.xlsx',storedFileName:'test.xlsx',status:'Ready',records:names.length,fileSize:100}];
+  const write = (file, data) => fs.writeFileSync(path.join(dir,file),JSON.stringify(data));
+  const read = file => JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'));
+  write('database.json',{imports});
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(names.map((name,i)=>({'Order ID':`order-${i}`,'Order Status':'Completed','Product Name':name,'Quantity':2,'Total Buyer Payment':200,'Deal Price':100,'Order Creation Date':'2025-01-01','Return / Refund Status':'','Returned quantity':0,'Province':'NCR','City':'Metro Manila'}))), 'orders');
+  XLSX.writeFile(book,path.join(uploadDir,'test.xlsx'));
+  const open = () => createPreparationService({uploadDir,dataDir:dir,databaseFile});
+  const sync = (service, mappings) => service.replaceWithSupabaseSnapshot({syncedAt:'2026-01-01T00:00:00Z',transactions:mappings.map(([name,category],i)=>({id:i+1,raw_product_name:name,category,order_id:`o${i}`,order_status:'Completed',order_creation_date:'2025-01-01',year_month:'2025-01',quantity:2,net_quantity:2,line_revenue:200,is_included_in_analysis:true,is_exact_duplicate:false})),productMapping:mappings.map(([name,category])=>({raw_product_name:name,category,mapping_status:category===other?'Review':'Mapped'})),geographicMapping:[],summary:{},mappingCounts:{}});
+  return {open,service:open(),dir,read,write,sync,imports};
+}
+const actual = svc=>Object.fromEntries(svc.products().records.map(x=>[x.rawProductName,x.category]));
+const check = (t, cases)=>{const {service}=fixture(t,Object.keys(cases));assert.deepEqual(actual(service),cases);};
+test('new clear sealing applications use the three approved specialized categories',t=>check(t,{'Shrink wrap film for perfume bottles':cosmetics,'Cap seal for serum and lip tint':cosmetics,'Shrinkable film for honey glass jar':food,'Plastic sealer for peanut butter jar':food,'Cap seal for PET bottles':beverage,'Shrink wrap for water refilling':beverage,'Cap seal for milk bottle':beverage}));
+test('general sealing products and mixed applications remain general, not invented categories',t=>check(t,{'PVC shrink wrap roll 10 yards':general,'Cap seal 53mm':general,'Shrinkable plastic film for pump spray':general,'Cap seal for PET bottle / Kutkutin jar':general,'Shrink wrap film for serum and honey jar':general,'Cap seal for medicine containers':general,'Pre-cut shrinkable film for various bottles':general,'Cap seal for Lapad / Ketchup':general}));
+test('misspelled names are not corrected or automatically specialized; ambiguous names appear in Needs review',t=>{const cases={'Shrik wrap for perfume bottle':general,'Skrinkable film for peanut jar':general,'Shrink wrap for pefume bottle':general,'Pefume bottle':other,'Skrinkable item':other,'Mystery packaging 100pcs':other,'100pcs for 118ml to 475ml plastic container':other,'Bottle brush':other,'Accessory for jar':other};const {service}=fixture(t,Object.keys(cases));assert.deepEqual(actual(service),cases);for(const row of service.products().records) assert.equal(row.status,row.category===other?'Review':'Mapped');});
+test('distinguishes actual bottles, seals, caps, liners, tape and other sold products',t=>check(t,{'PET bottles sold per box with free plastic sealer':bottle,'Peanut butter plastic jar with free sealer':bottle,'Glass Bottles':bottle,'100pcs shrinkable film for glass bottle':general,'Aluminum induction liner for bottle':accessory,'10pcs metal caps for jars':accessory,'1 piece of tape measure':accessory,'Heavy duty heat gun for shrink wrap':accessory,'CLING WRAP / FOOD WRAP':supplies,'Carbonized duplicate receipts':supplies,'50pcs OPP plastic with adhesive for bills':'Plastic Bags','50pcs ziplock bags':'Plastic Bags','50pcs courier pouch with adhesive':'Packaging & Labeling Supplies','Guaranteed 100m clear packaging, masking & fragile tape':'Packaging & Labeling Supplies','Fragile sticker for bottle':'Packaging & Labeling Supplies','Bubble wrap':'Packaging & Labeling Supplies','Packaging tape / price tag label':other}));
+test('current synchronized mappings survive source switch and restart; later manual edit overrides auto rules',t=>{const names=['Shrik wrap for perfume bottle','Known unusual listing','Existing glass bottle','New cap seal for food jars']; const {service,open,sync,read}=fixture(t,names);service.saveProductMapping({rawProductName:names[0],category:general});sync(service,[[names[0],cosmetics],[names[1],'Client Custom Category'],[names[2],bottle]]);const before=read('prepared_master_data.json');assert.equal(actual(service)[names[0]],cosmetics);assert.deepEqual(read('prepared_master_data.json'),before);service.activateLocalImports();const reopened=open();assert.deepEqual(actual(reopened),{[names[0]]:cosmetics,[names[1]]:'Client Custom Category',[names[2]]:bottle,[names[3]]:food});reopened.saveProductMapping({rawProductName:names[3],category:'Client Custom Category'});assert.equal(actual(open())[names[3]],'Client Custom Category');reopened.run();assert.equal(read('prepared_master_data.json').find(r=>r.raw_product_name===names[3]).category,'Client Custom Category');});
+test('owner can still add, rename, manually assign and delete custom categories; legacy generic rule rename is honored',t=>{const {service,write,open}=fixture(t,['Cap seal 53mm','Mystery item']);write('product_categories.json',{renamed:{'Shrink Wrap / Cap Seal':'Existing custom seal name'},added:[],deleted:[]});const svc=open();assert.equal(actual(svc)['Cap seal 53mm'],'Existing custom seal name');svc.addCategory('New Client Category');svc.saveProductMapping({rawProductName:'Mystery item',category:'New Client Category'});svc.renameCategory('New Client Category','Renamed Client Category');assert.equal(actual(svc)['Mystery item'],'Renamed Client Category');svc.saveProductMapping({rawProductName:'Mystery item',category:other});svc.deleteCategory('Renamed Client Category');assert.equal(svc.listCategories().taxonomy['Renamed Client Category'],undefined);});
+test('approved defaults contain exactly nine business categories plus the existing review bucket; old preparation cannot be reused',t=>{const {service,read,write,open,imports}=fixture(t,['Cap seal 53mm']);assert.equal(Object.keys(service.listCategories().taxonomy).length,10);assert.equal(service.listCategories().taxonomy['Shrink Wrap / Cap Seal'],undefined);service.run();const state=read('preparation_state.json');state.inputFingerprint=crypto.createHash('sha256').update(JSON.stringify({files:imports.map(x=>({id:x.id,name:x.storedFileName,records:x.records,size:x.fileSize})),products:{},categories:{renamed:{},added:[],deleted:[]},rulesVersion:'saipher-preparation-v1'})).digest('hex');write('preparation_state.json',state);assert.equal(open().status().prepared,false);});
