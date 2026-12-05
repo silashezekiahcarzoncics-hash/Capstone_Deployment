@@ -158,8 +158,8 @@
 .predictive-category-card .predictive-table th:nth-child(1),.predictive-category-card .predictive-table td:nth-child(1){width:22%;text-align:left;white-space:normal!important;min-width:0}
 .predictive-category-card .predictive-table th:nth-child(2),.predictive-category-card .predictive-table td:nth-child(2),
 .predictive-category-card .predictive-table th:nth-child(3),.predictive-category-card .predictive-table td:nth-child(3),
-.predictive-category-card .predictive-table th:nth-child(4),.predictive-category-card .predictive-table td:nth-child(4),
-.predictive-category-card .predictive-table th:nth-child(5),.predictive-category-card .predictive-table td:nth-child(5){text-align:right}
+.predictive-category-card .predictive-table th:nth-child(4),.predictive-category-card .predictive-table td:nth-child(4){text-align:right}
+.predictive-category-card .predictive-table th:nth-child(5),.predictive-category-card .predictive-table td:nth-child(5){text-align:center}
 .predictive-category-card .predictive-table th:nth-child(6),.predictive-category-card .predictive-table td:nth-child(6),
 .predictive-category-card .predictive-table th:nth-child(7),.predictive-category-card .predictive-table td:nth-child(7){text-align:center}
 
@@ -168,8 +168,8 @@
 .predictive-province-card .predictive-table th:nth-child(2),.predictive-province-card .predictive-table td:nth-child(2){width:12%;text-align:left;min-width:0}
 .predictive-province-card .predictive-table th:nth-child(3),.predictive-province-card .predictive-table td:nth-child(3),
 .predictive-province-card .predictive-table th:nth-child(4),.predictive-province-card .predictive-table td:nth-child(4),
-.predictive-province-card .predictive-table th:nth-child(5),.predictive-province-card .predictive-table td:nth-child(5),
-.predictive-province-card .predictive-table th:nth-child(6),.predictive-province-card .predictive-table td:nth-child(6){text-align:right}
+.predictive-province-card .predictive-table th:nth-child(5),.predictive-province-card .predictive-table td:nth-child(5){text-align:right}
+.predictive-province-card .predictive-table th:nth-child(6),.predictive-province-card .predictive-table td:nth-child(6){text-align:center}
 .predictive-province-card .predictive-table th:nth-child(7),.predictive-province-card .predictive-table td:nth-child(7){text-align:center}
 .predictive-province-card .predictive-table th:nth-child(8),.predictive-province-card .predictive-table td:nth-child(8){text-align:center}
 .predictive-overview-card>.forecast-panel-scroll>.predictive-ranked-wrap .predictive-table{width:100%;min-width:0;table-layout:fixed;font-size:9px}
