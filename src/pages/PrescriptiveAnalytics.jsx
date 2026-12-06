@@ -43,7 +43,6 @@ export default function PrescriptiveAnalytics({ scope = DEFAULT_SCOPE, active = 
     const [showScoreModal, setShowScoreModal] = useState(false);
     const [showExtraMetrics, setShowExtraMetrics] = useState(false);
     const [showEligibilityChecks, setShowEligibilityChecks] = useState(false);
-    const [showEvidenceDetails, setShowEvidenceDetails] = useState(false);
     const {monthlyFormat: monthlyChangeFormat, yearlyFormat: yearlyChangeFormat} = reviewSettings;
     const setMonthlyChangeFormat = update => onReviewSettingsChange(old=>({...old, monthlyFormat:update(old.monthlyFormat)}));
     const setYearlyChangeFormat = update => onReviewSettingsChange(old=>({...old, yearlyFormat:update(old.yearlyFormat)}));
@@ -293,12 +292,6 @@ export default function PrescriptiveAnalytics({ scope = DEFAULT_SCOPE, active = 
                                     tone={growthTone(selected.yoyGrowth)}
                                     meaning="Compares matching complete calendar months with the previous year."
                                 />
-                                <Metric
-                                    label="Expected Change"
-                                    value={selected.forecastAvailable ? percent(selected.forecastGrowth) : 'Unavailable'}
-                                    tone={growthTone(selected.forecastGrowth)}
-                                    meaning={`Compares the estimate for the next ${data.horizon} months with the recent average.`}
-                                />
                                 <div className="prescriptive-metric-wide">
                                     <Metric
                                         label="Past Estimate Check"
@@ -404,29 +397,6 @@ export default function PrescriptiveAnalytics({ scope = DEFAULT_SCOPE, active = 
                             <EligibilityCheck pass={selected.forecastAvailable} label={selected.forecastAvailable ? `${data.horizon}-month sales estimate is available (${forecastReliability(selected)})` : `No sales estimate: ${plainForecastReason(selected.forecastReason)}`} neutral={!selected.forecastAvailable} />
                         </div>}
                     </div>
-                    <button
-                        type="button"
-                        className="prescriptive-evidence-details-toggle"
-                        onClick={() => setShowEvidenceDetails(value => !value)}
-                        aria-expanded={showEvidenceDetails}
-                    >
-                        <span>Sales Evidence Breakdown</span>
-                        {showEvidenceDetails ? <FaChevronUp aria-hidden="true" /> : <FaChevronDown aria-hidden="true" />}
-                    </button>
-                    {showEvidenceDetails && (
-                        <div className="prescriptive-evidence-details-content">
-                            <div className="prescriptive-evidence-details">
-                                <Metric label={`Share of revenue in ${selected.province}`} value={selected.categoryShare == null ? 'Not available' : `${number(selected.categoryShare)}%`} />
-                                <Metric label="Share of revenue across report" value={selected.overallCategoryShare == null ? 'Not available' : `${number(selected.overallCategoryShare)}%`} />
-                                <Metric label="Recent comparable sales change" value={percent(selected.decisionEvidence?.recentComparableGrowth)} />
-                                <Metric label="Expected change vs same months last year" value={percent(selected.decisionEvidence?.seasonAdjustedGrowth)} />
-                                <Metric label="Expected change" value={selected.forecastAvailable ? selected.forecastTrend : 'No estimate available'} />
-                                <Metric label="Past estimate check" value={forecastReliability(selected)} />
-                                <Metric label="Months with sales records" value={`${selected.activeMonths} of ${selected.calendarMonths} months`} />
-                            </div>
-                            <p className="prescriptive-backtest-note">The past estimate check compares earlier estimates with actual sales. It shows how close those estimates were; future sales may differ.</p>
-                        </div>
-                    )}
                 </div>
             </div>
         </section>}

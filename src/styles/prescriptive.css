@@ -202,12 +202,7 @@
 .prescriptive-evidence-details-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 14px;border:1px solid #d3e2f2;border-radius:9px;background:#f4f8fd;color:#20528b;font-size:9.5px;font-weight:700;cursor:pointer;transition:all .18s ease}
 .prescriptive-evidence-details-toggle:hover{background:#eaf2fb;border-color:#a2c4ea;color:#133c69}
 .prescriptive-evidence-details-toggle svg{font-size:9px;color:#4574a6}
-.prescriptive-evidence-details-content{margin-top:4px}
-.prescriptive-evidence-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:11px}
-.prescriptive-evidence-details .prescriptive-metric,.prescriptive-whitespace-values .prescriptive-metric{padding:9px;border:1px solid #e5ebf2;border-radius:8px;background:#fafbfd}
-.prescriptive-evidence-details .prescriptive-metric span{font-size:10px;line-height:1.4}
-.prescriptive-evidence-details .prescriptive-metric strong{font-size:12px}
-.prescriptive-backtest-note{margin:7px 1px 0;color:#8793a4;font-size:10px;line-height:1.45}
+.prescriptive-whitespace-values .prescriptive-metric{padding:9px;border:1px solid #e5ebf2;border-radius:8px;background:#fafbfd}
 .prescriptive-collapsibles-group{display:flex;flex-direction:column;gap:9px;margin-top:14px;border-top:1px solid #e7edf3;padding-top:12px}
 .prescriptive-score-explainer{margin:0;padding:0}
 .prescriptive-score-explainer summary{color:#3866a3;font-size:8px;font-weight:800;cursor:pointer}

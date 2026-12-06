@@ -456,7 +456,6 @@ export default function ExecutiveOverview({ active = true, scopeData = null, sco
                                     {showPrescriptiveDetails && <>
                                         <OverviewMetric label="Orders in Records" value={prescriptiveNumber(selectedPair.orders)} />
                                         <OverviewMetric label="Change Compared with Last Year" value={signedPercent(selectedPair.yoyGrowth)} />
-                                        <OverviewMetric label="Forecast Growth" value={selectedPair.forecastAvailable ? signedPercent(selectedPair.forecastGrowth) : "Unavailable"} />
                                         <OverviewMetric label="Months with Sales Records" value={`${selectedPair.activeMonths} of ${selectedPair.calendarMonths} months`} />
                                         <OverviewMetric label="Past Estimate Check" value={selectedPair.forecastAvailable
                                             ? selectedPair.forecastMape == null ? "Not enough past sales to compare" : `About ${prescriptiveNumber(selectedPair.forecastMape)}% average error`
